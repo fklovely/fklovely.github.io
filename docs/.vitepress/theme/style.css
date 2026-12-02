@@ -1,3 +1,13 @@
+.VPNavBarTitle .logo {
+  width: var(--vp-nav-logo-height);
+  object-fit: cover;
+}
+
+.blog-author img,
+.blog-home-header-avatar img {
+  object-fit: cover;
+}
+
 /* 首页保留画作背景，用浅色遮罩降低纹理对文字的干扰。 */
 .VPHome::before {
   background-image: url('/bg.jpg') !important;

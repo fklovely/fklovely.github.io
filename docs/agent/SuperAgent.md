@@ -1,0 +1,17 @@
+---
+title: DeepSeek的SuperAgent
+date: 2026-11-09 15:51:00
+tag:
+  - Generic
+---
+最近DeepSeek Harness 团队发布了一篇技术文章《Super-agent 设计探索：迈向更自主的 Agent 系统》，提出了一种新的AI Agent架构，下文就称作Super-agent。
+
+该文章认为**目前影响Agent运行效率的其实是人自身的注意力**。因为我们日常如果要做多件事，就需要开多个会话，来回切换查看每个会话的执行情况，会话一多我们就看不过来了。因此一个直观的直觉是做一个抽象层，让人们不直接对会话负责，应该对会话的上层负责。
+
+Super-agent首先具有两层结构，Router和Worker，Router就是额外抽象出来的一层，Worker就类似于现在的经典agent，Router负责把任务分配给Worker。这里还有一个叫Thread的概念，一组邮箱之间往来的消息、一个github issue下的评论，都可以被视作一个Thread，一些有意义的消息、评论可以被视作一个Trigger，Super-agent正是Trigger驱动的，Router会对Trigger进行评估，然后分配对应的Thread，这里需要注意的是**一个Trigger可能对应多个Thread**，比如说一个PR 1，修改了三个文件，同时PR中让系统重点审查auth.ts中的代码，这就可以创建两个Thread，首先主Thread是PR 1，次Thread是auth.ts代码Thread。
+
+下面一个概念是Ticket，翻译过来其实就是票据，它暗示着某种关系，它会订阅Thread，同时分配Worker。Thread和Worker也是多对多的关系，一个Thread对应多个Worker是比较好容易理解的，为啥多个Thread能对应一个Worker呢？其实上面提到的就是一个比较好的例子，一次Trigger导致了两个Thread，然后二者本质是属于同一个模块生发出来的，比如这次代码修改和它产生的PR。
+
+dp等super-agent还有一种思想是spill和inline，借鉴了计算机中的缓存思想，最近可能使用到的保存在模型上下文里。比如这条消息的前面几条消息，这就是空间上相邻的消息，前10分钟的消息，就是时间上的相邻。比如一次CI失败了，Router可能存放前几条消息，然后事件对应的thread，简单的一个摘要，详细信息可能在worker里，dp为thread、worker以及ticket等编号，方便进行链式召回。比如说，现在Router召回thread_01，根据thread_01知道它由worker_01处理，可以找到worker_01的详细信息，同时发现worker_01还关联着thread_02，就可以再根据thread_02重复上面这个过程。
+
+上面就是我认为dp的super-agent最核心的设计了，至于watchdog、云端计算等机制，相对来讲没那么核心。super-agent最核心的一点就在于掩盖掉了session这一层，而是转为Router本身和Worker之间的交互。但是问题就出在这里，业界的Memory系统一直找不到一个好的解决方案，Router的长期记忆如何设计保存，是一个重要的问题。
