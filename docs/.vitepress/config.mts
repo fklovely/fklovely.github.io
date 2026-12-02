@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitepress'
 import { getThemeConfig } from '@sugarat/theme/node'
 
+const siteIcon = '/favicon-06ef900b.png'
+
 const blogTheme = await getThemeConfig({
   themeColor: 'vp-default',
   author: 'fklovely',
@@ -49,7 +51,7 @@ export default defineConfig({
   },
 
   head: [
-    ['link', { rel: 'icon', type: 'image/jpeg', href: '/avatar.jpg' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '64x64', href: siteIcon }],
     // 正文字体在 theme/index.ts 中按字符子集本地打包；保留代码字体。
     ['link', { rel: 'preconnect', href: 'https://fonts.loli.net' }],
     ['link', { rel: 'preconnect', href: 'https://gstatic.loli.net', crossorigin: '' }],
@@ -57,7 +59,7 @@ export default defineConfig({
   ],
 
   themeConfig: {
-    logo: '/avatar.jpg',
+    logo: siteIcon,
 
     nav: [
       { text: '首页', link: '/' },
